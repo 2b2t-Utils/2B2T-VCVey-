@@ -157,3 +157,7 @@ players your client has loaded; a microphone that reconnects if it's unplugged.
 - Voice framing: compatible with [Simple Voice Chat](https://github.com/henkelmax/simple-voice-chat).
 
 License: MIT, see [LICENSE](LICENSE).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
