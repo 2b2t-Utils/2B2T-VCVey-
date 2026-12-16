@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "vc2b2t",
+  "version": "${version}",
+  "name": "2b2tVC",
+  "description": "The oyvey base with 2b2tVC proximity voice chat for 2b2t built in (2b2tvc.fun relay). A developer reference for porting the voice chat into your own client.",
+  "authors": [
+    "2b2t-Utils"
+  ],
+  "contributors": [
+    "3arthqu4ke",
+    "alpha432",
+    "cattyn"
+  ],
+  "contact": {
+    "sources": "https://github.com/2b2t-Utils/2B2T-VCVey-"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "accessWidener": "vc2b2t.accesswidener",
+  "entrypoints": {
+    "client": [
+      "vcrelay.client.VCClient"
+    ],
+    "main": [
+      "vcrelay.client.VCClient"
+    ]
+  },
+  "mixins": [
+    "vc2b2t.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric": "*",
+    "minecraft": "${minecraft_version}"
+  },
+  "breaks": {
+    "vcmod": "*",
+    "vcrelay-shim": "*"
+  }
+}
