@@ -55,6 +55,12 @@ A prebuilt jar for Minecraft 1.21.11 is on the [releases page](https://github.co
 On Windows: `.\gradlew.bat runClient`. The first build downloads Gradle, Minecraft and Fabric. In game, open the
 ClickGUI, turn on **VoiceChat** in the **Voice** tab and join 2b2t; chat shows `connected to voice relay 2b2tvc.fun`.
 
+Voice is end-to-end encrypted with a key signed by the account's Minecraft chat key, so an account with chat turned off
+(Microsoft account settings) can't be heard. The chat key only signs the voice identity, inside the game: all that's
+sent is its public half, the same one Minecraft already gives every server the player joins. The relay only accepts
+clients from after end-to-end voice: this reference 0.2.0, VC Mod 0.2.0, Voice Chat Bridge 0.2.0, the Meteor addon 0.2.0
+or the Rusher plugin 1.1.0.
+
 ## Porting guide
 
 ### 1. Copy the voice code
@@ -72,7 +78,8 @@ voice/
   VcLog.java             logger
   audio/                 mic capture + Opus encode, jitter buffer + Opus decode + mixer, javax.sound devices
   net/                   UDP voice (stock Simple Voice Chat framing)
-  relay/                 RelayLink (the relay's websocket and login), SafeText, ServerMatcher
+  relay/                 RelayLink (the relay's websocket and login), E2e (end-to-end encryption), SafeText,
+                         ServerMatcher
   codec/                 the relay + voice wire codec
   ui/                    optional: the VC Mod's HUD panel (layout, Arial + icon atlases, theme, canvas)
 ```
@@ -98,6 +105,11 @@ include(implementation("io.github.jaredmdobson:concentus:1.0.2")!!)
 | `listenerPose()` | your camera position and yaw, plus every loaded player's head position (for positional audio) |
 | `playerName(uuid)` | a player's name from the tab list, or null |
 | `chat(text, error)` / `actionBar(text)` | show a status line to the user; run it on the game thread |
+| `profileKeys()` | the chat key's public half and Mojang's certificate for it (`getProfileKeyPairManager().prepareKeyPair()`), a signer that signs each session's end-to-end identity with the private half inside the game (the voice code never gets the private key), and Mojang's validator for everyone else's (`services().profileKeySignatureValidator()`, or `getProfileKeySignatureValidator()` before 1.21.11) |
+
+`VoiceClient` already seals every microphone frame (`link.e2e().seal`) and opens every sound frame (`open`) before
+decoding, and drops whatever can't be. Keep it that way when you adapt it: an unsealed frame is audio the relay can
+hear, and nobody else can.
 
 ### 4. Wire the lifecycle
 
@@ -142,11 +154,12 @@ For commands, `features/commands/impl/VoiceCommand.java` covers status, per-play
 
 ## What you get for free
 
-Everything the API's client core and the VC Mod do against a hostile relay comes with the code: validated,
-rate-limited relay messages; Mojang logins bound to the relay's name, so a relay can't reuse your login anywhere else;
-proximity sent as bands, never coordinates; voice that stops with the relay link; the voice address must be the relay's
-own host; capped inbound UDP and at most 64 voices; a soft limiter that never exceeds -6 dBFS; only proximity audio from
-players your client has loaded; a microphone that reconnects if it's unplugged.
+Everything the API's client core and the VC Mod do against a hostile relay comes with the code: end-to-end encrypted
+voice, so the relay can't listen in; validated, rate-limited relay messages; Mojang logins bound to the relay's name, so
+a relay can't reuse your login anywhere else; proximity sent as bands, never coordinates; voice that stops with the
+relay link; the voice address must be the relay's own host; capped inbound UDP and at most 64 voices; a soft limiter
+that never exceeds -6 dBFS; only proximity audio from players your client has loaded; a microphone that reconnects if
+it's unplugged.
 
 ## Credits
 
