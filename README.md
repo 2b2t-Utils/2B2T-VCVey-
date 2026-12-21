@@ -28,7 +28,7 @@ All the base's combat, movement, player, render and misc modules are gone. What'
 | **VoiceChat** (Voice tab) | the voice chat: talk mode (push to talk or open mic), keys, mic and output volume, threshold, mute and deafen, stereo, friends only, devices, status messages |
 | **VoiceHud** (HUD) | the VC Mod's voice panel: connection status and who's talking. Move it with the HudEditor |
 | **ClickGui** / **HudEditor** | the base's GUI (Right Shift) and HUD editor, to configure the two above |
-| `.vc` | voice status, per-player mute and volume, mic and speaker selection, reconnect |
+| `.vc` | voice status, per-player mute and volume, mic and speaker selection, reconnect, `debug` |
 | `.bind` `.toggle` `.friend` `.prefix` `.help` | the base's commands (friends feed the friends-only setting) |
 
 ## Requirements
@@ -57,9 +57,10 @@ ClickGUI, turn on **VoiceChat** in the **Voice** tab and join 2b2t; chat shows `
 
 Voice is end-to-end encrypted with a key signed by the account's Minecraft chat key, so an account with chat turned off
 (Microsoft account settings) can't be heard. The chat key only signs the voice identity, inside the game: all that's
-sent is its public half, the same one Minecraft already gives every server the player joins. The relay only accepts
-clients from after end-to-end voice: this reference 0.2.0, VC Mod 0.2.0, Voice Chat Bridge 0.2.0, the Meteor addon 0.2.0
-or the Rusher plugin 1.1.0.
+sent is its public half, the same one Minecraft already gives every server the player joins. If No Chat Reports is
+installed, the client says so in chat: remove it, or allow chat signing for 2b2t in its settings. `.vc debug` shows why
+voice works or doesn't, for you and for each player near you. The relay only accepts clients from after end-to-end
+voice: this reference 0.2.0, VC Mod 0.2.0, Voice Chat Bridge 0.2.0, the Meteor addon 0.2.0 or the Rusher plugin 1.1.0.
 
 ## Porting guide
 
@@ -105,7 +106,7 @@ include(implementation("io.github.jaredmdobson:concentus:1.0.2")!!)
 | `listenerPose()` | your camera position and yaw, plus every loaded player's head position (for positional audio) |
 | `playerName(uuid)` | a player's name from the tab list, or null |
 | `chat(text, error)` / `actionBar(text)` | show a status line to the user; run it on the game thread |
-| `profileKeys()` | the chat key's public half and Mojang's certificate for it (`getProfileKeyPairManager().prepareKeyPair()`), a signer that signs each session's end-to-end identity with the private half inside the game (the voice code never gets the private key), and Mojang's validator for everyone else's (`services().profileKeySignatureValidator()`, or `getProfileKeySignatureValidator()` before 1.21.11) |
+| `profileKeys()` | the chat key's public half and Mojang's certificate for it (`getProfileKeyPairManager().prepareKeyPair()`), a signer that signs each session's end-to-end identity with the private half inside the game (the voice code never gets the private key), and, through `missingKeyHint()`, a likely reason when there's no key (No Chat Reports), and Mojang's validator for everyone else's (`services().profileKeySignatureValidator()`, or `getProfileKeySignatureValidator()` before 1.21.11) |
 
 `VoiceClient` already seals every microphone frame (`link.e2e().seal`) and opens every sound frame (`open`) before
 decoding, and drops whatever can't be. Keep it that way when you adapt it: an unsealed frame is audio the relay can

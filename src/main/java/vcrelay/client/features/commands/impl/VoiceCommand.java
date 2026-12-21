@@ -33,6 +33,7 @@ public class VoiceCommand extends Command {
     public void createArgumentBuilder(LiteralArgumentBuilder<CommandManager> builder) {
         builder.executes(ctx -> status())
                 .then(literal("status").executes(ctx -> status()))
+                .then(literal("debug").executes(ctx -> debug()))
                 .then(literal("mute").then(argument("player", word())
                         .executes(ctx -> playerVolume(getString(ctx, "player"), 0))))
                 .then(literal("unmute").then(argument("player", word())
@@ -65,6 +66,15 @@ public class VoiceCommand extends Command {
 
     private static VoiceClient voice() {
         return VCClient.voiceManager.client();
+    }
+
+    // why you can or can't be heard, why each player can or can't be heard, and this PC's clock against the relay's
+    private static int debug() {
+        if (module().isDisabled()) {
+            return line("voice chat is off: turn on the VoiceChat module (Voice tab)", false);
+        }
+        voice().debug((text, problem) -> mc.execute(() -> line(text, problem)));
+        return NO_OP;
     }
 
     private static int status() {
